@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TaskFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="login-body">
+<main class="login-shell">
+    <section class="login-panel">
+        <p class="eyebrow">TaskFlow Approval Studio</p>
+        <h1>Sign in to manage tasks and bookings.</h1>
+        <p class="muted">Use one of the seeded accounts to test user, manager, and admin flows.</p>
+
+        <div class="credentials">
+            <div><strong>Admin:</strong> admin / admin123</div>
+            <div><strong>Manager:</strong> manager / manager123</div>
+            <div><strong>User:</strong> user / user123</div>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="stack">
+            <label>
+                Username
+                <input type="text" name="username" placeholder="manager" required>
+            </label>
+            <label>
+                Password
+                <input type="password" name="password" placeholder="manager123" required>
+            </label>
+            <button type="submit" class="primary-btn">Login</button>
+            <p class="error" th:if="${param.error}">Invalid credentials.</p>
+            <p class="success" th:if="${param.logout}">You have been logged out.</p>
+        </form>
+    </section>
+</main>
+</body>
+</html>

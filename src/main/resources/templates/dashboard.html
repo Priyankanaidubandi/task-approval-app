@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | TaskFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="app-shell">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Approval Workflow</p>
+            <h1>TaskFlow dashboard</h1>
+            <p class="muted">Signed in as <strong th:text="${username}">manager</strong></p>
+        </div>
+        <div class="topbar-actions">
+            <a class="secondary-btn" th:href="@{/tasks/new}">Create Task</a>
+            <a class="secondary-btn" th:href="@{/tasks/export}">Export CSV</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="ghost-btn">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <p class="success-banner" th:if="${param.created}">Task created and routed for approval.</p>
+    <p class="success-banner" th:if="${param.reviewed}">Task review completed.</p>
+    <p class="error-banner" th:if="${errorMessage}" th:text="${errorMessage}">Validation message</p>
+
+    <section class="stats-grid">
+        <article class="stat-card pending">
+            <span>Pending</span>
+            <strong th:text="${counts[T(com.example.taskapp.model.TaskStatus).PENDING]}">0</strong>
+        </article>
+        <article class="stat-card approved">
+            <span>Approved</span>
+            <strong th:text="${counts[T(com.example.taskapp.model.TaskStatus).APPROVED]}">0</strong>
+        </article>
+        <article class="stat-card rejected">
+            <span>Rejected</span>
+            <strong th:text="${counts[T(com.example.taskapp.model.TaskStatus).REJECTED]}">0</strong>
+        </article>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">List View</p>
+                <h2>Tasks and bookings</h2>
+            </div>
+            <form method="get" th:action="@{/}" class="filters">
+                <label>
+                    Status
+                    <select name="status">
+                        <option value="" th:selected="${selectedStatus == null}">All</option>
+                        <option value="PENDING" th:selected="${selectedStatus != null and selectedStatus.name() == 'PENDING'}">Pending</option>
+                        <option value="APPROVED" th:selected="${selectedStatus != null and selectedStatus.name() == 'APPROVED'}">Approved</option>
+                        <option value="REJECTED" th:selected="${selectedStatus != null and selectedStatus.name() == 'REJECTED'}">Rejected</option>
+                    </select>
+                </label>
+                <label>
+                    Sort
+                    <select name="sort">
+                        <option value="date" th:selected="${selectedSort == 'date'}">Date</option>
+                        <option value="priority" th:selected="${selectedSort == 'priority'}">Priority</option>
+                    </select>
+                </label>
+                <button type="submit" class="primary-btn compact">Apply</button>
+            </form>
+        </div>
+
+        <div class="task-grid">
+            <article class="task-card" th:each="task : ${tasks}">
+                <div class="task-card-top">
+                    <span class="pill" th:text="${task.priority}">HIGH</span>
+                    <span class="pill status" th:classappend="${#strings.toLowerCase(task.status.name())}" th:text="${task.status}">PENDING</span>
+                </div>
+                <h3 th:text="${task.title}">Task title</h3>
+                <p th:text="${task.description}">Description</p>
+                <dl class="meta">
+                    <div>
+                        <dt>Assigned</dt>
+                        <dd th:text="${task.assignedUser.name}">Uma User</dd>
+                    </div>
+                    <div>
+                        <dt>Date</dt>
+                        <dd th:text="${#temporals.format(task.taskDateTime, 'dd MMM yyyy HH:mm')}">15 Apr 2026 10:00</dd>
+                    </div>
+                </dl>
+                <div class="review-actions" sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:if="${task.status.name() == 'PENDING'}">
+                    <form th:action="@{/tasks/{id}/approve(id=${task.id})}" method="post">
+                        <input type="hidden" name="status" value="APPROVED">
+                        <button type="submit" class="approve-btn">Approve</button>
+                    </form>
+                    <form th:action="@{/tasks/{id}/approve(id=${task.id})}" method="post">
+                        <input type="hidden" name="status" value="REJECTED">
+                        <button type="submit" class="reject-btn">Reject</button>
+                    </form>
+                </div>
+            </article>
+            <p class="muted" th:if="${#lists.isEmpty(tasks)}">No tasks match the current filter.</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">Calendar View</p>
+                <h2>Upcoming schedule</h2>
+            </div>
+        </div>
+        <div class="calendar-list">
+            <article class="calendar-entry" th:each="task : ${calendarTasks}">
+                <div class="calendar-date">
+                    <strong th:text="${#temporals.format(task.taskDateTime, 'dd')}">15</strong>
+                    <span th:text="${#temporals.format(task.taskDateTime, 'MMM')}">APR</span>
+                </div>
+                <div>
+                    <h3 th:text="${task.title}">Client onboarding session</h3>
+                    <p th:text="${#temporals.format(task.taskDateTime, 'EEEE, HH:mm')}">Thursday, 10:00</p>
+                </div>
+                <span class="pill status" th:classappend="${#strings.toLowerCase(task.status.name())}" th:text="${task.status}">PENDING</span>
+            </article>
+        </div>
+    </section>
+</div>
+</body>
+</html>

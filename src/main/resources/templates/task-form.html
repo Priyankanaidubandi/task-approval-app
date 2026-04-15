@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Task | TaskFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="form-shell">
+    <section class="panel form-panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">New Request</p>
+                <h1>Create a task or booking</h1>
+            </div>
+            <a class="ghost-btn" th:href="@{/}">Back to dashboard</a>
+        </div>
+
+        <form th:action="@{/tasks}" th:object="${taskRequest}" method="post" class="task-form">
+            <label>
+                Title
+                <input type="text" th:field="*{title}" placeholder="Quarterly vendor review">
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </label>
+
+            <label>
+                Description
+                <textarea th:field="*{description}" rows="5" placeholder="Add context, booking notes, or requested outcome"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </label>
+
+            <div class="two-column">
+                <label>
+                    Date / Time
+                    <input type="datetime-local" th:field="*{taskDateTime}">
+                    <span class="field-error" th:if="${#fields.hasErrors('taskDateTime')}" th:errors="*{taskDateTime}"></span>
+                </label>
+
+                <label>
+                    Priority
+                    <select th:field="*{priority}">
+                        <option value="">Select priority</option>
+                        <option th:each="priority : ${priorities}" th:value="${priority}" th:text="${priority}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></span>
+                </label>
+            </div>
+
+            <label>
+                Assigned User
+                <select th:field="*{assignedUserId}">
+                    <option value="">Choose a user</option>
+                    <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.name + ' (' + user.role + ')'}"></option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('assignedUserId')}" th:errors="*{assignedUserId}"></span>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-btn">Submit for approval</button>
+                <a class="secondary-btn" th:href="@{/}">Cancel</a>
+            </div>
+        </form>
+    </section>
+    <section class="side-note">
+        <p class="eyebrow">Workflow</p>
+        <h2>How approval works</h2>
+        <p>Every new entry starts in <strong>Pending</strong>. Users with <strong>Manager</strong> or <strong>Admin</strong> roles can approve or reject the request from the dashboard.</p>
+    </section>
+</main>
+</body>
+</html>
